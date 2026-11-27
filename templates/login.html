@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SENTRIX - Admin Login</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="login-body">
+  <form class="login-card" method="post" autocomplete="off">
+    <svg class="logo big" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+      <path d="M2 24C8 12 16 7 24 7s16 5 22 17c-6 12-14 17-22 17S8 36 2 24Z" stroke="currentColor" stroke-width="2.5"/>
+      <circle cx="24" cy="24" r="8" stroke="currentColor" stroke-width="2.5"/>
+      <circle cx="24" cy="24" r="3" fill="currentColor"/>
+    </svg>
+    <h1>SENTRIX</h1>
+    <p class="sub">Secure Entry &amp; Recognition Tracking Intelligence System</p>
+    {% if error %}<div class="login-error">{{ error }}</div>{% endif %}
+    <label class="field">Username
+      <input type="text" name="username" required autofocus>
+    </label>
+    <label class="field">Password
+      <input type="password" name="password" required>
+    </label>
+    <button class="btn primary wide" type="submit">Sign in</button>
+    <small class="login-foot">Authorized personnel only</small>
+  </form>
+</body>
+</html>

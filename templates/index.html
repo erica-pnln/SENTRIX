@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SENTRIX</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+        <path d="M2 24C8 12 16 7 24 7s16 5 22 17c-6 12-14 17-22 17S8 36 2 24Z" stroke="currentColor" stroke-width="2.5"/>
+        <circle cx="24" cy="24" r="8" stroke="currentColor" stroke-width="2.5"/>
+        <circle cx="24" cy="24" r="3" fill="currentColor"/>
+      </svg>
+      <div>
+        <h1>SENTRIX</h1>
+        <p>Secure Entry &amp; Recognition Tracking Intelligence System</p>
+      </div>
+    </div>
+    <div class="top-right">
+      <span class="pill" id="camPill"><i></i><b>CAMERA OFFLINE</b></span>
+      <span class="pill db" id="dbPill"><i></i><b>DB</b></span>
+      <button class="icon-btn" id="muteBtn" title="Toggle alarm sound">🔔</button>
+      <div class="clock"><div id="clockTime">--:--:--</div><small id="clockDate"></small></div>
+      <a class="btn sm" href="{{ url_for('logout') }}" title="Signed in as {{ admin }}">Logout</a>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab active" data-tab="live">● Live Monitor</button>
+    <button class="tab" data-tab="admin">Admin Area</button>
+    <button class="tab" data-tab="access">Access Log</button>
+    <button class="tab" data-tab="alerts">Intruder Log <span class="badge" id="alertBadge">0</span></button>
+  </nav>
+
+  <main>
+    <!-- LIVE MONITOR -->
+    <section class="view active" id="tab-live">
+      <div class="live-grid">
+        <div class="card video-card">
+          <div class="video-wrap" id="liveWrap">
+            <img id="liveFeed" alt="Live vault camera" hidden>
+            <div class="placeholder" id="livePlaceholder">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+              <p>Vault camera is off</p><small>Press “Start Live Camera” to begin monitoring</small>
+            </div>
+            <div class="hud" id="liveHud" hidden>
+              <span class="rec"><i></i>LIVE</span><span>VAULT CAM</span><span id="fpsLabel">-- FPS</span>
+            </div>
+            <div class="scanlines" id="liveScan" hidden></div>
+            <div class="granted-banner" id="grantedBanner" hidden></div>
+            <div class="alarm-banner" id="alarmBanner" hidden>
+              <span>⚠ INTRUDER DETECTED</span><small id="alarmText"></small>
+            </div>
+          </div>
+          <div class="controls">
+            <button class="btn primary" id="liveStart">▶ Start Live Camera</button>
+            <button class="btn danger" id="liveStop" hidden>■ Stop Camera</button>
+            <button class="btn danger" id="closeDoor" hidden>Close Door</button>
+            <span class="door-state" id="doorState" hidden aria-live="polite"></span>
+            <span class="hint">A registered person opens the simulated door. Close it manually; the camera keeps monitoring.</span>
+          </div>
+        </div>
+
+        <aside class="side">
+          <div class="stats">
+            <div class="stat"><b id="stPersons">0</b><span>Registered</span></div>
+            <div class="stat"><b id="stFaces">0</b><span>In view</span></div>
+            <div class="stat ok"><b id="stEntries">0</b><span>Entries today</span></div>
+            <div class="stat warn"><b id="stAlerts">0</b><span>Alarms today</span></div>
+          </div>
+          <div class="card">
+            <h3>Detected now</h3>
+            <ul class="list" id="detList"><li class="empty">No faces in view</li></ul>
+          </div>
+          <div class="card">
+            <h3>Latest entries</h3>
+            <ul class="list" id="recentList"><li class="empty">No entries yet</li></ul>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ADMIN AREA -->
+    <section class="view" id="tab-admin">
+      <div class="section-head"><h2>Register a new person</h2></div>
+      <div class="live-grid">
+        <div class="card video-card">
+          <div class="video-wrap" id="regWrap">
+            <img id="regFeed" alt="Registration camera" hidden>
+            <div class="placeholder" id="regPlaceholder">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>
+              <p>Camera is off</p><small>Fill in the form, then press “Open Camera”</small>
+            </div>
+            <div class="face-guide" id="faceGuide" hidden></div>
+            <div class="instruction" id="instruction" hidden></div>
+            <div class="flash" id="flash"></div>
+          </div>
+          <div class="controls">
+            <button class="btn" id="regOpen">Open Camera</button>
+            <button class="btn danger" id="regClose" hidden>Close Camera</button>
+          </div>
+        </div>
+
+        <aside class="side">
+          <div class="card">
+            <h3>Person details</h3>
+            <label class="field">Full name
+              <input type="text" id="regName" maxlength="120" placeholder="e.g. Juan Dela Cruz" autocomplete="off">
+            </label>
+            <label class="field gap">ID number
+              <input type="text" id="regId" maxlength="50" placeholder="e.g. 2024-0153" autocomplete="off">
+            </label>
+            <label class="field gap">Role / position <small>(optional)</small>
+              <input type="text" id="regRole" maxlength="80" placeholder="e.g. Vault Manager" autocomplete="off">
+            </label>
+            <button class="btn primary wide" id="scanBtn">Scan &amp; Register Face</button>
+            <button class="btn danger wide" id="cancelBtn" hidden>Cancel</button>
+            <div class="progress" id="progressBox" hidden>
+              <div class="bar"><div id="progressFill"></div></div>
+              <small id="progressText">0 / {{ samples }}</small>
+            </div>
+            <p class="status" id="regStatus"></p>
+          </div>
+          <div class="card tips">
+            <h3>Tips for best accuracy</h3>
+            <ul>
+              <li>Face the light, avoid strong light behind the person</li>
+              <li>Only one person in front of the camera</li>
+              <li>Follow the on-screen prompts: {{ samples }} samples are saved from different angles</li>
+              <li>Scanning the same name and ID again adds more samples</li>
+            </ul>
+          </div>
+        </aside>
+      </div>
+
+      <div class="section-head spaced"><h2>Registered people</h2><small id="peopleCount"></small></div>
+      <div class="grid" id="peopleGrid"></div>
+
+      <div class="two-col">
+        <div class="card">
+          <h3>Change admin password</h3>
+          <label class="field">Current password<input type="password" id="pwCurrent" autocomplete="off"></label>
+          <label class="field gap">New password (min 6 characters)<input type="password" id="pwNew" autocomplete="off"></label>
+          <button class="btn wide" id="pwBtn">Update password</button>
+        </div>
+        <div class="card">
+          <h3>Security notifications</h3>
+          <p class="muted-text" id="tgStatus">Checking…</p>
+          <button class="btn wide" id="tgTest">Send test message</button>
+          <p class="muted-text small">Set the Telegram bot token and chat id in <code>config.py</code> to receive intruder photos on the guard's phone.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ACCESS LOG -->
+    <section class="view" id="tab-access">
+      <div class="section-head"><h2>Access Log</h2><small id="logCount"></small></div>
+      <div class="toolbar">
+        <input type="search" id="logSearch" placeholder="Search name or ID number">
+        <input type="date" id="logDate">
+        <button class="btn sm" id="logClear">Reset</button>
+        <a class="btn sm primary" id="logExport" href="/api/access-logs/export">Export CSV</a>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Entered at</th><th>Door closed at</th><th>ID number</th><th>Full name</th><th>Confidence</th></tr></thead>
+          <tbody id="logBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- INTRUDER LOG -->
+    <section class="view" id="tab-alerts">
+      <div class="section-head">
+        <h2>Intruder Log</h2>
+        <button class="btn danger sm" id="clearAlerts">Clear all</button>
+      </div>
+      <div class="grid" id="alertGrid"></div>
+    </section>
+  </main>
+
+  <dialog id="editDialog">
+    <form method="dialog" class="dialog-card" id="editForm">
+      <h3>Edit person</h3>
+      <label class="field">Full name<input type="text" id="editName" maxlength="120" required></label>
+      <label class="field gap">Role / position<input type="text" id="editRole" maxlength="80"></label>
+      <label class="check"><input type="checkbox" id="editActive"> Access allowed (uncheck to revoke access)</label>
+      <p class="muted-text small" id="editIdLabel"></p>
+      <div class="dialog-actions">
+        <button class="btn" value="cancel" type="button" id="editCancel">Cancel</button>
+        <button class="btn primary" type="submit" id="editSave">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toasts" id="toasts"></div>
+  <script>window.SAMPLES = {{ samples }};</script>
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
